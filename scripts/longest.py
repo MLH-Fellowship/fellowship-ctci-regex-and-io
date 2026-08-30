@@ -1,30 +1,19 @@
 # Write the solution for "Longest Word".
+import re
+
+
 def task2(infile="../inputs/longest.txt", outfile="../outputs/longest.txt"):
-    with open(infile) as txtfile:
-        lines = txtfile.readlines()
-
-    bigLine = ""
-    for line in lines:
-        words = line.split(" ")
-        maxLine = ""
-        for l in words:
-            if len(l) > len(maxLine):
-                maxLine = l
-        if len(maxLine) > len(bigLine):
-            bigLine = maxLine
-
-    longestLen = len(bigLine)
-
-    boldedLines = []
-    for line in lines:
-        words = line.split(" ")
-        for i, word in enumerate(words):
-            if len(word) == longestLen:
-                words[i] = "**" + word + "**"
-        boldedLines.append(" ".join(words))
-
-    with open(outfile, "w") as out:
-        out.writelines(boldedLines)
+    with open(infile, 'r', encoding='utf-8') as txtfile:
+        text = txtfile.read()
+    allWords = re.findall(r'\w+', text)
+    if not allWords:
+        return
+    max_len = max(len(w) for w in allWords)
+    longest_words = set(w for w in allWords if len(w) == max_len)
+    pattern = r'\b(' + '|'.join(re.escape(w) for w in longest_words) + r')\b'
+    modified_text = re.sub(pattern, r'**\1**', text)
+    with open(outfile, 'w', encoding='utf-8') as out_file:
+        out_file.write(modified_text)
 
 
 if __name__ == "__main__":
